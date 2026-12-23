@@ -2,7 +2,8 @@
 
 set -e
 
-export OPTIMIZE="-Os"
+# __m256i is only defined with AVX but vec_avx.h expects it.
+export OPTIMIZE="-O3 -msimd128 -msse4.1 -D__m256i=__m128i"
 export LDFLAGS=${OPTIMIZE}
 export CFLAGS=${OPTIMIZE}
 export CXXFLAGS=${OPTIMIZE}
@@ -32,7 +33,7 @@ echo "============================================="
 
   # For some reason setting the CFLAGS export doesn't apply optimization to all compilation steps
   # so we need to explicitly pass it to configure.
-  emconfigure ./configure CFLAGS=${OPTIMIZE} --enable-static=no --disable-examples --disable-doc
+  emconfigure ./configure CFLAGS="${OPTIMIZE}" --enable-static=no --disable-examples --disable-doc
   emmake make clean
   emmake make V=1 LDFLAGS='-s INITIAL_MEMORY=32MB -s MAXIMUM_MEMORY=64MB'
 
